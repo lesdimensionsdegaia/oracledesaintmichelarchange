@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MICHAËL | Oracle Vocal & Quantique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --neon-blue: #00d4ff; --gold: #ffcc33; --bg-dark: #020617; --glass: rgba(15, 23, 42, 0.95); }
+        body { margin: 0; background: var(--bg-dark); color: #f8fafc; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; align-items: center; overflow-x: hidden; }
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%); }
+        .aura { position: fixed; top: 50%; left: 50%; width: 100vw; height: 100vh; background: radial-gradient(circle, rgba(0, 212, 255, 0.08) 0%, transparent 70%); transform: translate(-50%, -50%); z-index: -1; animation: breathe 10s infinite alternate; }
+        @keyframes breathe { 0% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.2); } }
+        .container { max-width: 850px; margin: auto; padding: 40px 20px; width: 100%; }
+        .glass-card { background: var(--glass); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 30px; padding: 50px; box-shadow: 0 0 100px rgba(0,0,0,0.9); position: relative; }
+        h1 { font-family: 'Cinzel', serif; font-size: 2.2rem; color: var(--gold); text-align: center; letter-spacing: 8px; margin-bottom: 30px; }
+        .input-group { margin-bottom: 20px; text-align: center; }
+        .input-modern { background: transparent; border: none; border-bottom: 2px solid var(--neon-blue); font-size: 1.2rem; color: white; padding: 10px; width: 80%; text-align: center; outline: none; font-family: 'Cinzel', serif; margin-bottom: 15px; }
+        .label-tag { color: var(--neon-blue); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; display: block; margin-bottom: 5px; }
+        .btn-opt { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 212, 255, 0.4); padding: 20px; border-radius: 15px; color: white; cursor: pointer; transition: 0.4s; font-size: 1rem; width: 100%; }
+        .btn-opt:hover { background: rgba(0, 212, 255, 0.15); border-color: var(--neon-blue); transform: scale(1.02); }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        #result { text-align: justify; line-height: 2; font-size: 1.1rem; color: #e2e8f0; max-height: 75vh; overflow-y: auto; padding-right: 15px; }
+        #result h2 { color: var(--gold); font-family: 'Cinzel', serif; border-bottom: 1px dotted var(--gold); margin-top: 40px; }
+        .highlight { color: var(--neon-blue); font-weight: bold; font-style: italic; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="aura"></div>
+
+<div class="container">
+    <div class="glass-card">
+        <div id="setup">
+            <h1>MICHAËL</h1>
+            <div class="input-group">
+                <span class="label-tag">Identité terrestre</span>
+                <input type="text" id="prenom" class="input-modern" placeholder="PRÉNOM">
+                <span class="label-tag">Cycle de naissance</span>
+                <input type="date" id="dateNais" class="input-modern">
+                <span class="label-tag">Fréquence chromatique</span>
+                <input type="text" id="couleur" class="input-modern" placeholder="COULEUR PRÉFÉRÉE">
+                <span class="label-tag">Résonance acoustique</span>
+                <input type="text" id="musique" class="input-modern" placeholder="STYLE DE MUSIQUE (ex: Jazz, Rock, Zen)">
+                <span class="label-tag">Alignement originel</span>
+                <select id="element" class="input-modern">
+                    <option value="la Mer">La Mer (Profondeur)</option>
+                    <option value="l'Espace">L'Espace (Infini)</option>
+                    <option value="la Terre">La Terre (Ancrage)</option>
+                    <option value="l'Air">L'Air (Liberté)</option>
+                </select>
+            </div>
+            <button class="btn-opt" style="border-color:var(--gold); color:var(--gold)" onclick="initOracle()">ACTIVER LA SYNCHRONISATION</button>
+        </div>
+
+        <div id="quiz" class="hidden">
+            <div style="text-align:center; color:var(--neon-blue); font-size:0.8rem; letter-spacing:3px; margin-bottom:20px;" id="counter">PORTE 1 / 25</div>
+            <div id="q-text" style="font-size:1.5rem; text-align:center; min-height:80px; font-weight:300;">...</div>
+            <div class="options-grid" id="q-options"></div>
+        </div>
+
+        <div id="result" class="hidden">
+            <h1 style="font-size:1.4rem;">TRANSMISSION DE L'ARCHANGE</h1>
+            <div id="res-content"></div>
+            <button class="btn-opt" style="margin-top:40px;" onclick="location.reload()">NOUVEL ÉVEIL</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    { q: "Quelle blessure refuse de cicatriser ?", o: ["L'Injustice", "L'Abandon", "La Trahison", "Le Rejet"], cat: "ame" },
+    { q: "Quel symbole protège votre sommeil ?", o: ["La Croix", "L'Oeil d'Horus", "La Fleur de Vie", "L'Om"], cat: "symb" },
+    { q: "Face au chaos, vous cherchez...", o: ["Le Silence", "La Force", "La Fuite", "L'Harmonie"], cat: "reac" },
+    { q: "Quel maître vous guide dans l'ombre ?", o: ["Jésus", "Bouddha", "Gandhi", "Maître Eckhart"], cat: "guide" },
+    { q: "Quelle saison est votre miroir ?", o: ["L'Hiver (Repos)", "Le Printemps (Éveil)", "L'Été (Feu)", "L'Automne (Mue)"], cat: "sais" },
+    { q: "Choisissez une pierre de pouvoir :", o: ["Améthyste", "Obsidienne", "Citrine", "Lapis-lazuli"], cat: "pier" },
+    { q: "Quel animal hurle en vous ?", o: ["Le Loup", "L'Aigle", "Le Cerf", "La Panthère"], cat: "anim" },
+    { q: "Votre mission semble être...", o: ["Guérir", "Créer", "Protéger", "Enseigner"], cat: "miss" },
+    { q: "Quelle divinité grecque vous habite ?", o: ["Athéna", "Apollon", "Artémis", "Hermès"], cat: "grec" },
+    { q: "Quel est votre plus grand regret ?", o: ["Le temps perdu", "Une parole", "Un départ", "Un non-choix"], cat: "regr" },
+    { q: "Si vous étiez une fleur...", o: ["Un Lotus", "Une Rose Noire", "Un Lys", "Un Tournesol"], cat: "fleu" },
+    { q: "Quelle planète vous attire ?", o: ["Saturne", "Vénus", "Mars", "Jupiter"], cat: "plan" },
+    { q: "Votre rapport à l'argent est...", o: ["Une peur", "Un outil", "Une quête", "Un poids"], cat: "pogn" },
+    { q: "Quelle émotion est votre boussole ?", o: ["La Nostalgie", "La Colère", "L'Amour", "La Curiosité"], cat: "bous" },
+    { q: "Quel saint chrétien invoquez-vous ?", o: ["St Benoît", "St François", "St Antoine", "Ste Rita"], cat: "sain" },
+    { q: "Quel type de forêt vous calme ?", o: ["Forêt de Pins", "Forêt Tropicale", "Forêt de Bouleaux", "Forêt de Chênes"], cat: "fore" },
+    { q: "Quelle est votre plus belle qualité ?", o: ["La Fidélité", "L'Intelligence", "L'Empathie", "La Volonté"], cat: "qual" },
+    { q: "Votre plus grand défi actuel ?", o: ["Se pardonner", "S'affirmer", "Changer de vie", "S'ancrer"], cat: "defi" },
+    { q: "Quel vêtement est votre armure ?", o: ["Une cape", "Une robe", "Un costume", "Rien"], cat: "armu" },
+    { q: "Comment voyez-vous la mort ?", o: ["Un passage", "Une fin", "Un retour", "Un mystère"], cat: "mort" },
+    { q: "Quel oiseau survole vos pensées ?", o: ["Le Phénix", "Le Corbeau", "La Colombe", "Le Hibou"], cat: "oise" },
+    { q: "Quelle est votre plus grande joie ?", o: ["La Solitude", "Le Partage", "La Victoire", "La Nature"], cat: "joie" },
+    { q: "Quel péché vous guette ?", o: ["L'Orgueil", "La Paresse", "L'Envie", "La Colère"], cat: "pech" },
+    { q: "Quel continent est votre origine ?", o: ["L'Afrique", "L'Asie", "L'Europe", "Les Amériques"], cat: "cont" },
+    { q: "Êtes-vous prêt pour le Grand Saut ?", o: ["Oui", "J'ai peur", "Bientôt", "Je saute déjà"], cat: "saut" }
+];
+
+let currentIdx = 0;
+let results = {};
+
+// FONCTION VOIX
+function parler(texte) {
+    const msg = new SpeechSynthesisUtterance();
+    msg.text = texte;
+    msg.lang = 'fr-FR';
+    msg.pitch = 0.8; 
+    msg.rate = 0.9;
+    window.speechSynthesis.speak(msg);
+}
+
+function initOracle() {
+    const p = document.getElementById('prenom').value;
+    if(!p) return alert("Veuillez entrer votre identité.");
+    
+    parler(`Bienvenue ${p}. Je suis l'Archange Michaël. Vous avez choisi d'entrer dans l'alignement de ${document.getElementById('element').value}. Préparez-vous à traverser les vingt-cinq portes de votre âme.`);
+    
+    document.getElementById('setup').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    showQ();
+}
+
+function showQ() {
+    const q = questions[currentIdx];
+    document.getElementById('counter').innerText = `PORTE ${currentIdx + 1} / 25`;
+    document.getElementById('q-text').innerText = q.q;
+    const grid = document.getElementById('q-options');
+    grid.innerHTML = "";
+    q.o.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'btn-opt';
+        b.innerText = opt;
+        b.onclick = () => { results[q.cat] = opt; next(); };
+        grid.appendChild(b);
+    });
+}
+
+function next() {
+    currentIdx++;
+    if(currentIdx < 25) showQ(); else finish();
+}
+
+function finish() {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    
+    const prenom = document.getElementById('prenom').value;
+    const couleur = document.getElementById('couleur').value;
+    const musique = document.getElementById('musique').value;
+    const elem = document.getElementById('element').value;
+    const annee = new Date(document.getElementById('dateNais').value).getFullYear();
+
+    const texteFinal = `
+        <p><strong>${prenom}, Enfant des Étoiles né(e) sous le cycle de ${annee},</strong></p>
+        
+        <p>Le silence s'installe. Votre fréquence s'est synchronisée avec le Bleu Azur de mon bouclier. En plongeant vos racines dans <span class="highlight">${elem}</span>, vous avez réveillé un lien ancestral que vous pensiez perdu.</p>
+
+        <h2>Le Chant de votre Âme</h2>
+        <p>Votre attirance pour le style <span class="highlight">${musique}</span> n'est pas une simple préférence, c'est le rythme de votre cœur qui cherche à s'accorder à l'Univers. Vous portez la blessure de <strong>${results.ame}</strong>, une cicatrice dorée qui témoigne de votre résilience. L'influence de <strong>${results.guide}</strong> vous invite aujourd'hui à transformer cette douleur en une sagesse liquide, aussi fluide que l'élément qui vous a vu naître.</p>
+
+        <h2>La Traversée du Labyrinthe</h2>
+        <p>L'algorithme de vos choix révèle que vous êtes à un carrefour majeur. Vous avez choisi <strong>${results.anim}</strong> comme guide sauvage ; il représente votre instinct de survie face au défi de <strong>${results.defi}</strong>. Ne craignez plus l'ombre de <strong>${results.regr}</strong>. Mon épée de lumière a déjà tranché les fils de ce passé qui n'existe plus. Votre armure n'est pas faite de fer, mais de la lumière <span class="highlight">${couleur}</span> qui émane de votre aura quand vous êtes en paix.</p>
+
+        <h2>Le Chemin de Vie : Votre Guidance Sacrée</h2>
+        <p>Écoutez bien, car voici votre itinéraire céleste. Dans les mois à venir, vous devrez cultiver la vertu de <strong>${results.qual}</strong> comme on cultive un jardin secret. Votre mission véritable est de <strong>${results.miss}</strong>. Pour y parvenir, vous devrez vous défaire du péché de <strong>${results.pech}</strong> qui ralentit vos pas. </p>
+        
+        <p>Prenez exemple sur <strong>${results.fleu}</strong> : elle ne cherche pas à briller plus que les autres, elle s'épanouit simplement car c'est sa nature. Votre destin est lié à <strong>${results.plan}</strong>. Surveillez les signes dans le ciel, car c'est là que je vous enverrai mes messagers, sous la forme de <strong>${results.oise}</strong>.</p>
+
+        <h2>Conseils de l'Archange pour votre Éveil</h2>
+        <p>1. <strong>La Clé du Pardon</strong> : Pardonnez-vous vos erreurs de jeunesse. Elles étaient les fondations de votre cathédrale intérieure.<br>
+        2. <strong>L'Ancrage</strong> : Retournez souvent vers <span class="highlight">${elem}</span>. C'est là que vos batteries énergétiques se rechargent.<br>
+        3. <strong>Le Verbe</strong> : Utilisez votre voix. Votre vibration peut guérir ceux qui souffrent de <strong>${results.blessure}</strong>.</p>
+
+        <p class="highlight" style="font-size:1.3rem; text-align:center; margin-top:50px;">"Avance sans peur, car tes pieds sont ailés et ton cœur est un soleil qui ne se couche jamais. Je suis le souffle derrière toi, l'épée devant toi, et la lumière en toi."</p>
+    `;
+
+    document.getElementById('res-content').innerHTML = texteFinal;
+    parler(`La transmission est complète ${prenom}. Votre chemin est désormais éclairé par la lumière ${couleur}. Allez en paix.`);
+}
+</script>
+
+</body>
+</html>
+
